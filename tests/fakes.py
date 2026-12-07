@@ -3,6 +3,10 @@
 from __future__ import annotations
 
 import asyncio
+import json
+
+from starlette.datastructures import URL
+from starlette.websockets import WebSocketDisconnect
 
 
 class FakeLLM:
@@ -38,17 +42,44 @@ class FakeLLM:
 
 
 class FakeTwilio:
-    def __init__(self):
+    def __init__(self, sms_delay=0.0):
         self.sms: list[tuple[str, str]] = []
         self.calls: list[tuple[str, str]] = []
+        self.sms_delay = sms_delay
 
     def is_from_twilio(self, url, params, signature):
         return True
 
     async def send_sms(self, to, body):
+        if self.sms_delay:
+            await asyncio.sleep(self.sms_delay)  # like a real request to Twilio
         self.sms.append((to, body))
         return True
 
     async def place_call(self, to, twiml_url):
         self.calls.append((to, twiml_url))
         return "CA0000"
+
+
+class FakeSocket:
+    """Just enough of a WebSocket to run a call handler directly: it delivers `messages`, then hangs up."""
+
+    def __init__(self, messages):
+        self.incoming = [json.dumps(message) for message in messages]
+        self.sent: list[dict] = []
+        self.headers: dict[str, str] = {}
+        self.url = URL("wss://testserver/ws")
+
+    async def accept(self):
+        pass
+
+    async def close(self, code=1000):
+        pass
+
+    async def receive_text(self):
+        if not self.incoming:
+            raise WebSocketDisconnect(1000)
+        return self.incoming.pop(0)
+
+    async def send_text(self, text):
+        self.sent.append(json.loads(text))

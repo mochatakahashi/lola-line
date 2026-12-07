@@ -1,4 +1,4 @@
-"""Small text helpers: spotting leaked codes, control tags, and the 'coach' keyword."""
+"""Small text helpers: spotting leaked codes, control tags and the 'coach' keyword, and tidying the AI's text."""
 
 from __future__ import annotations
 
@@ -88,6 +88,38 @@ def hide_numbers(text: str) -> str:
 def clean_for_speech(text: str) -> str:
     """Drop markdown symbols that sound odd when spoken."""
     return text.replace("*", "").replace("#", "")
+
+
+def _ends_sentence(text: str) -> bool:
+    """True when `text` ends with . ! or ?, except a one-letter abbreviation like the "U." in "U.S."."""
+    if not text or text[-1] not in ".!?":
+        return False
+    letter, before = text[-2:-1], text[-3:-2]
+    return not (text[-1] == "." and letter.isalpha() and not before.isalpha())
+
+
+class SentenceSpacer:
+    """Puts back the space between sentences that arrive stuck together, like "now.The PIN".
+
+    gpt-oss sometimes writes its reply in two or three parts, and they come back joined with no
+    space between them. The text arrives in small pieces ("now." + "The"), so the end of the last
+    piece is remembered.
+    """
+
+    def __init__(self) -> None:
+        self._tail = ""  # the last few characters passed on
+
+    def feed(self, text: str) -> str:
+        out = []
+        tail = self._tail
+        for char in text:
+            if char.isupper() and _ends_sentence(tail):
+                out.append(" ")
+                tail += " "
+            out.append(char)
+            tail = (tail + char)[-3:]
+        self._tail = tail
+        return "".join(out)
 
 
 class TagFilter:

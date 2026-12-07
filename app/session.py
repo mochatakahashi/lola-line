@@ -17,9 +17,9 @@ from enum import Enum
 from typing import Awaitable, Callable, Coroutine
 
 from .config import Settings
-from .detect import TagFilter, clean_for_speech, leaked_info, wants_coach
+from .detect import SentenceSpacer, TagFilter, clean_for_speech, leaked_info, wants_coach
 from .llm import LLM, Message
-from .prompts import COACH_INTRO, DISCLOSURE, NOT_CONFIGURED, coach_system, scammer_system
+from .prompts import COACH_INTRO, DISCLOSURE, NOT_CONFIGURED, TIME_UP_GOODBYE, coach_system, scammer_system
 from .scenarios import SCENARIOS, Scenario, pick_scenario
 
 log = logging.getLogger("lola_line")
@@ -34,6 +34,12 @@ FALLBACK_LINE = {
     "scammer": "Sorry, the line is bad. Can you hear me?",
     "coach": "Sorry, I lost you for a second. Could you say that again?",
 }
+
+# When a call has a time limit (settings.max_call_seconds), it wraps up by itself before the line is cut:
+COACH_SECONDS = 90  # the practice scam stops this long before the limit, so the coach has time for feedback
+GOODBYE_SECONDS = 40  # the coach says goodbye this long before the limit
+REPORT_SECONDS = 10  # the call ends at least this long before the limit, leaving time for the report card
+ANOTHER_ROUND_SECONDS = 60  # another practice scam is only offered if it would get this long
 
 
 def is_phone_number(value: str | None) -> bool:
@@ -128,9 +134,12 @@ class CallSession:
         self._send_lock = asyncio.Lock()
         self._reply_task: asyncio.Task | None = None
         self._nudge_task: asyncio.Task | None = None
+        self._clock_task: asyncio.Task | None = None
         self._background: set[asyncio.Task] = set()
         self._nudges_used = 0
         self._closed = False
+        self._started_at = 0.0  # when the call connected (event loop time)
+        self._talking_until = 0.0  # when everything sent so far will have been spoken
 
     @property
     def round(self) -> Round | None:
@@ -153,6 +162,7 @@ class CallSession:
     async def on_setup(self, message: dict) -> None:
         if self.phase is not Phase.STARTING:
             return  # a repeated setup (for example after a reconnect): keep going as we are
+        self._started_at = self._now()
         self.call_sid = message.get("callSid", "")
         direction = (message.get("direction") or "inbound").lower()
         number = message.get("to") if direction.startswith("outbound") else message.get("from")
@@ -162,11 +172,13 @@ class CallSession:
         if self.llm is None:
             await self._send_text(NOT_CONFIGURED)
             self.phase = Phase.ENDED
-            self._spawn(self._end_call_after(NOT_CONFIGURED))
+            self._spawn(self._end_call_after())
             return
 
         wanted = (message.get("customParameters") or {}).get("scenario", "")
         scenario = SCENARIOS.get(wanted) or pick_scenario(self.rng)
+        if self.settings.max_call_seconds > 0:
+            self._clock_task = self._task(self._watch_the_clock())
         await self._send_text(DISCLOSURE)
         await self._start_round(scenario)
 
@@ -197,6 +209,7 @@ class CallSession:
     async def on_interrupt(self, message: dict) -> None:
         """The person talked over the AI. Stop talking, and remember only what they heard."""
         heard = (message.get("utteranceUntilInterrupt") or "").strip()
+        self._talking_until = self._now()  # the speech stopped where they cut in
         self._stop_nudges()
         await _cancel(self._reply_task)
         for turn in reversed(self._turns()):
@@ -220,6 +233,7 @@ class CallSession:
             self._closed = True
             self._stop_nudges()
             await _cancel(self._reply_task)
+            await _cancel(self._clock_task)
             rnd = self.round
             if rnd is not None and rnd.outcome is None:
                 rnd.outcome, rnd.detail = "hung_up", "hung up on the scammer"
@@ -289,14 +303,17 @@ class CallSession:
 
     async def _coach_reply(self) -> None:
         rnd = self.round
-        system = coach_system(rnd, self.settings.region_hint)
-        text, tags = await self._stream("coach", system, self._coach_messages(rnd), max_tokens=400)
-        if tags.has("AGAIN"):
+        another_round = self._time_for_another_round()
+        system = coach_system(rnd, self.settings.region_hint, another_round)
+        _, tags = await self._stream("coach", system, self._coach_messages(rnd), max_tokens=400)
+        if tags.has("AGAIN") and another_round:
             practiced = {r.scenario.id for r in self.rounds}
             await self._start_round(pick_scenario(self.rng, exclude=practiced))
+        elif tags.has("AGAIN"):
+            await self._say_goodbye()  # no time left on this call for another practice scam
         elif tags.has("BYE"):
             self.phase = Phase.ENDED
-            await self._end_call_after(text)
+            await self._end_call_after()
 
     def _coach_messages(self, rnd: Round) -> list[Message]:
         messages = [Message("user", "(The practice call just ended. Give your feedback now.)")]
@@ -305,10 +322,61 @@ class CallSession:
             messages.append(Message(role, turn.text + ("..." if turn.interrupted else "")))
         return messages
 
-    async def _end_call_after(self, last_words: str) -> None:
-        """Let the last words finish playing, then end the call."""
-        await asyncio.sleep((speaking_seconds(last_words) + 0.5) * self.settings.speech_wait_scale)
+    async def _end_call_after(self) -> None:
+        """Let everything already said finish playing, then end the call."""
+        wait = max(0.0, self._talking_until - self._now()) + 0.5
+        limit = self.settings.max_call_seconds
+        if limit > 0:  # but end in time to send the report card
+            wait = min(wait, max(0.0, limit - REPORT_SECONDS - self._elapsed()))
+        await asyncio.sleep(wait * self.settings.speech_wait_scale)
         await self._send({"type": "end", "handoffData": json.dumps({"reason": "goodbye"})})
+
+    # ------------------------------------------------------------------ the time limit
+
+    async def _watch_the_clock(self) -> None:
+        """Wrap the call up before the host's time limit cuts the line."""
+        limit = self.settings.max_call_seconds
+        await asyncio.sleep(max(0.0, limit - COACH_SECONDS - self._elapsed()))
+        if self.phase is Phase.SCAM:
+            await self._let_reply_finish()
+            if self.phase is Phase.SCAM:
+                await self._finish_round("time_up")
+        await asyncio.sleep(max(0.0, limit - GOODBYE_SECONDS - self._elapsed()))
+        if self.phase is not Phase.ENDED:
+            await self._let_reply_finish()
+            if self.phase is not Phase.ENDED:
+                await self._say_goodbye()
+
+    async def _let_reply_finish(self, timeout: float = 8.0) -> None:
+        """Let the AI finish writing its reply (it writes much faster than it speaks).
+
+        Stops waiting as soon as the call moves on, for example when that reply ends the round.
+        """
+        phase = self.phase
+        give_up_at = self._now() + timeout
+        while self.phase is phase and (task := self._reply_task) is not None and not task.done():
+            left = give_up_at - self._now()
+            if left <= 0:
+                await _cancel(task)  # the AI is stuck: drop this reply
+                return
+            await asyncio.wait({task}, timeout=left)
+
+    async def _say_goodbye(self) -> None:
+        """Out of time: the coach says goodbye and ends the call before the line is cut."""
+        self._stop_nudges()
+        rnd = self.round
+        if rnd is not None and rnd.outcome is None:
+            rnd.outcome = "time_up"
+        self.phase = Phase.ENDED
+        await self._switch_voice("coach")
+        await self._send_text(TIME_UP_GOODBYE)
+        self._record("coach", TIME_UP_GOODBYE)
+        await self._end_call_after()
+
+    def _time_for_another_round(self) -> bool:
+        """False when the call is too close to its time limit for another practice scam."""
+        limit = self.settings.max_call_seconds
+        return limit <= 0 or limit - COACH_SECONDS - self._elapsed() >= ANOTHER_ROUND_SECONDS
 
     # ------------------------------------------------------------------ talking
 
@@ -318,15 +386,17 @@ class CallSession:
         """Stream the AI's reply to the call as it is written, so speech starts sooner."""
         turn = self._record(speaker, "")
         tags = TagFilter()
+        spacer = SentenceSpacer()
+        started = self._now()
         spoken = False
         try:
             async for chunk in self.llm.stream(system, messages, max_tokens=max_tokens):
-                words = clean_for_speech(tags.feed(chunk))
+                words = spacer.feed(clean_for_speech(tags.feed(chunk)))
                 if words:
                     await self._send({"type": "text", "token": words, "last": False})
                     turn.text += words
                     spoken = True
-            rest = clean_for_speech(tags.flush())
+            rest = spacer.feed(clean_for_speech(tags.flush()))
             if rest:
                 await self._send({"type": "text", "token": rest, "last": False})
                 turn.text += rest
@@ -343,12 +413,15 @@ class CallSession:
         if spoken:
             await self._send({"type": "text", "token": "", "last": True})
         turn.text = turn.text.strip()
+        if spoken:
+            self._will_say(turn.text, started)
         if self.settings.log_transcripts:
             log.info("%s: %s %s", speaker, turn.text, tags.tags or "")
         return turn.text, tags
 
     async def _send_text(self, text: str) -> None:
         await self._send({"type": "text", "token": text, "last": True})
+        self._will_say(text)
 
     async def _switch_voice(self, who: str) -> None:
         if self.voice == who:
@@ -425,13 +498,35 @@ class CallSession:
             self._turns().append(turn)
         return turn
 
+    def _now(self) -> float:
+        return asyncio.get_running_loop().time()
+
+    def _elapsed(self) -> float:
+        """Seconds since the call connected."""
+        return self._now() - self._started_at
+
+    def _will_say(self, text: str, started: float | None = None) -> None:
+        """Note when `text` will have been spoken. Speech plays in order, after whatever is still playing."""
+        start = max(self._talking_until, self._now() if started is None else started)
+        self._talking_until = start + speaking_seconds(text)
+
     def _start_reply(self, coro: Coroutine) -> None:
-        self._reply_task = asyncio.create_task(self._guarded(coro))
+        previous = self._reply_task
+        if previous is not None and not previous.done() and previous is not asyncio.current_task():
+            previous.cancel()  # one reply at a time
+        self._reply_task = self._task(coro)
 
     def _spawn(self, coro: Coroutine) -> None:
-        task = asyncio.create_task(self._guarded(coro))
+        task = self._task(coro)
         self._background.add(task)
         task.add_done_callback(self._background.discard)
+
+    def _task(self, coro: Coroutine) -> asyncio.Task:
+        """Run `coro` as a task that logs unexpected errors."""
+        task = asyncio.create_task(self._guarded(coro))
+        # A task cancelled before it starts never runs `coro`: close it, or Python warns that it was never awaited.
+        task.add_done_callback(lambda _: coro.close())
+        return task
 
     async def _guarded(self, coro: Coroutine) -> None:
         try:

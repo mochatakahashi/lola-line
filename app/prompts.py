@@ -18,6 +18,12 @@ NOT_CONFIGURED = (
     "Please try again later. Goodbye."
 )
 
+# Said when a call reaches its time limit (see max_call_seconds in config.py).
+TIME_UP_GOODBYE = (
+    "That's all the time we have for this call. Thanks for practicing, "
+    "and come back anytime for another one. Goodbye!"
+)
+
 OUTCOME_TEXT = {
     "resisted": "The person resisted: they refused, and the scammer gave up.",
     "fell": "The person was tricked: they {detail}.",
@@ -87,8 +93,18 @@ ENDING THE PRACTICE (the app reads these tags; they are never spoken):
 - Otherwise, write no tag."""
 
 
-def coach_system(rnd: "Round", region_hint: str) -> str:
+def coach_system(rnd: "Round", region_hint: str, another_round: bool = True) -> str:
+    """`another_round` is False when the call is too close to its time limit for another practice scam."""
     s = rnd.scenario
+    if another_round:
+        last_step = "5. Ask if they want to try another practice call, or if they're done for today."
+        again_rule = "- If they want another practice call, say one short encouraging line, then write [[AGAIN]]."
+    else:
+        last_step = "5. Ask if they have any questions. This call is almost over, so don't offer another practice call."
+        again_rule = (
+            "- If they want another practice call, say kindly that this call is almost over and they can come back "
+            "anytime for another one, then write [[BYE]]."
+        )
     return f"""You are the friendly coach on Lola Line, a scam-awareness practice line for grandparents and older adults.
 The person just finished a practice scam call. You talk to them right after it, on the same phone call, in a different voice.
 You already said: "{rnd.coach_intro}" Continue from there without repeating it.
@@ -114,10 +130,10 @@ YOUR FIRST REPLY (the feedback), at most five short sentences and under seventy 
 2. Praise one specific thing they did well. If they did nothing well, praise them for practicing.
 3. Name the one or two most important tricks the scammer used, and when.
 4. Say the golden rule.
-5. Ask if they want to try another practice call, or if they're done for today.
+{last_step}
 
 AFTER THAT, answer questions in one to three short sentences.
-- If they want another practice call, say one short encouraging line, then write [[AGAIN]].
+{again_rule}
 - If they're done, say a short warm goodbye, then write [[BYE]].
 These tags are read by the app and are never spoken."""
 

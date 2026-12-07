@@ -1,8 +1,9 @@
 import asyncio
 import random
+import time
 
 from app.config import Settings
-from app.prompts import COACH_INTRO, DISCLOSURE, NOT_CONFIGURED
+from app.prompts import COACH_INTRO, DISCLOSURE, NOT_CONFIGURED, TIME_UP_GOODBYE
 from app.report import build_report, format_sms
 from app.scenarios import SCENARIOS
 from app.session import CallSession, Phase
@@ -110,6 +111,19 @@ async def test_reading_out_the_pin_stops_the_scam_immediately():
     assert {"type": "text", "token": COACH_INTRO["fell"], "last": True} in sent
 
 
+async def test_sentences_stuck_together_get_their_space_back():
+    # gpt-oss sometimes writes a reply in parts that arrive with no space between them.
+    llm = FakeLLM(scammer=["Please hold.I need the PIN now.Read it to me, please."], chunk=3)
+    session, sent, _ = make_session(llm)
+    await session.handle(setup_message("bank_otp"))
+    await session.handle({"type": "prompt", "voicePrompt": "Who is this?", "last": True})
+    await settle(session)
+
+    fixed = "Please hold. I need the PIN now. Read it to me, please."
+    assert fixed in spoken(sent)
+    assert session.round.turns[-1].text == fixed
+
+
 async def test_saying_coach_pauses_the_practice():
     llm = FakeLLM(coach=["No problem, let's talk."])
     session, _, _ = make_session(llm)
@@ -179,6 +193,50 @@ async def test_another_round_uses_a_different_scam():
     assert session.phase is Phase.SCAM
     assert sent[-1]["token"] == session.rounds[1].scenario.opening_line
     assert [m for m in sent if m["type"] == "config"][-1]["language"]["voice"] == session.settings.scammer_voice.voice
+
+
+async def test_a_time_limit_wraps_the_call_up_before_the_line_is_cut(monkeypatch):
+    # On Vercel every call is cut off after 5 minutes. Here the limit is 0.6 seconds: the scam
+    # stops 0.5 seconds before it, and the coach says goodbye 0.3 seconds before it.
+    monkeypatch.setattr("app.session.COACH_SECONDS", 0.5)
+    monkeypatch.setattr("app.session.GOODBYE_SECONDS", 0.3)
+    llm = FakeLLM(scammer=["Sir, this is urgent."], coach=["You kept your PIN safe. Any questions?"])
+    session, sent, _ = make_session(llm, max_call_seconds=0.6)
+    started = time.monotonic()
+    await session.handle(setup_message("bank_otp"))
+    await session.handle({"type": "prompt", "voicePrompt": "Who is calling?", "last": True})
+    while sent[-1]["type"] != "end" and time.monotonic() - started < 2:
+        await asyncio.sleep(0.01)
+
+    assert sent[-1]["type"] == "end"
+    assert time.monotonic() - started < 0.6  # before the line would be cut
+    assert session.round.outcome == "time_up"
+    assert {"type": "text", "token": COACH_INTRO["time_up"], "last": True} in sent
+    coach_prompt = next(system for kind, system, _ in llm.calls if kind == "coach")
+    assert "This call is almost over" in coach_prompt and "[[AGAIN]]" not in coach_prompt
+    assert sent[-2] == {"type": "text", "token": TIME_UP_GOODBYE, "last": True}
+    assert session.phase is Phase.ENDED
+
+
+async def test_no_new_practice_scam_when_the_call_is_almost_out_of_time():
+    llm = FakeLLM(
+        scammer=["Fine, goodbye. [[END:resisted]]"],
+        coach=["Great job! Any questions?", "Here comes another one! [[AGAIN]]"],
+    )
+    # With a 100-second limit the practice scam has to stop 10 seconds in: too soon for another one.
+    session, sent, _ = make_session(llm, max_call_seconds=100)
+    await session.handle(setup_message("grandchild"))
+    await session.handle({"type": "prompt", "voicePrompt": "No, this is a scam.", "last": True})
+    await settle(session)
+    await session.handle({"type": "prompt", "voicePrompt": "Can I try another one?", "last": True})
+    await settle(session)
+
+    assert len(session.rounds) == 1
+    assert session.round.outcome == "resisted"
+    assert sent[-2] == {"type": "text", "token": TIME_UP_GOODBYE, "last": True}
+    assert sent[-1]["type"] == "end"
+    assert session.phase is Phase.ENDED
+    await session.close()  # stops the clock
 
 
 async def test_ai_failure_says_a_natural_line_instead_of_going_silent():

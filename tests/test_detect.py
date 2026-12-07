@@ -1,4 +1,4 @@
-from app.detect import TagFilter, digit_runs, hide_numbers, leaked_info, wants_coach
+from app.detect import SentenceSpacer, TagFilter, digit_runs, hide_numbers, leaked_info, wants_coach
 
 
 def test_digit_runs_mix_words_and_numbers():
@@ -58,3 +58,16 @@ def test_tag_filter_tag_without_value_and_unfinished_tag():
     out = tags.feed("See you! [[BYE]] [[AGA") + tags.flush()
     assert out == "See you!  "
     assert tags.tags == [("BYE", "")]
+
+
+def test_sentence_spacer_puts_back_missing_spaces_even_across_pieces():
+    spacer = SentenceSpacer()
+    pieces = ["to cancel it now", ".", "I", " understand. Read the PIN", ".", "The", " code, please!Now?Yes."]
+    out = "".join(spacer.feed(piece) for piece in pieces)
+    assert out == "to cancel it now. I understand. Read the PIN. The code, please! Now? Yes."
+
+
+def test_sentence_spacer_leaves_normal_text_alone():
+    spacer = SentenceSpacer()
+    text = "It's 9.30 in the U.S.A. right now.\nThe line... is bad. Who? Me!"
+    assert spacer.feed(text) == text

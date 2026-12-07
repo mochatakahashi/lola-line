@@ -71,29 +71,40 @@ You need:
 - a **Twilio account that has been upgraded** (ConversationRelay isn't available on trial accounts) with a
   **phone number** that can make calls.
 
-### 1. Put the server online (Render, free plan)
+### 1. Put the server online (Vercel, free plan)
 
-1. Sign in at [render.com](https://render.com) with GitHub.
-2. **New → Blueprint**, pick this repository. Render reads `render.yaml`.
-3. Fill in `AI_API_KEY` (your Groq key) and a `DEMO_PASSCODE` you choose, then deploy.
-4. When it's live, open the **Environment** tab and add `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` and
-   `TWILIO_PHONE_NUMBER` (like `+15551234567`).
+1. Sign in at [vercel.com](https://vercel.com) with GitHub.
+2. Choose **Add New → Project** and import this repository. Vercel recognizes the FastAPI app, so the
+   default build settings work.
+3. Under **Environment Variables**, add `AI_API_KEY` (your Groq key) and a `DEMO_PASSCODE` you choose, then
+   press **Deploy**.
+4. When it's live, open **Settings → Environment Variables** and add `TWILIO_ACCOUNT_SID`,
+   `TWILIO_AUTH_TOKEN`, `TWILIO_PHONE_NUMBER` (like `+15551234567`) and `PUBLIC_URL` (your address, like
+   `https://lola-line.vercel.app`). New settings only reach new deployments, so redeploy afterwards
+   (**Deployments**, then **Redeploy** in the latest deployment's menu).
 
-The free plan falls asleep after 15 minutes without visitors and needs about a minute to wake up. Open the
-website once before calling.
+Vercel's free plan ends every connection after 5 minutes, so on Vercel each call wraps up by itself in
+time: the practice scam stops by about 3½ minutes so the coach has time for feedback, and the coach says
+goodbye at about 4½ minutes. `MAX_CALL_SECONDS` changes the limit.
+
+**Other hosts:** any host that can run `uvicorn app.main:app` with WebSockets works. `render.yaml` sets the
+app up on [Render](https://render.com) (**New → Blueprint**), but Render's free plan falls asleep after
+15 minutes without visitors and needs about a minute to wake up, longer than Twilio waits for an answer.
+Use a paid instance there for a phone line.
 
 ### 2. Connect Twilio
 
 1. In the Twilio Console, go to **Voice → Settings → Privacy & Security** and accept the **Predictive and
    Generative AI/ML Features Addendum** (ConversationRelay needs it).
 2. Open your phone number's settings. Under **A call comes in**, choose **Webhook**, enter
-   `https://YOUR-APP.onrender.com/twiml`, and select **HTTP POST**.
+   `https://YOUR-APP.vercel.app/twiml`, and select **HTTP POST**. Use your project's main address, not the
+   long address of a single deployment, which Vercel keeps behind a login.
 3. To call or text numbers outside the US (for example the Philippines), turn on that country under
    **Voice → Settings → Geo permissions** and **Messaging → Settings → Geo permissions**.
 
 ### 3. Try it
 
-Call your Twilio number, or open your Render address and press **Call me now**.
+Call your Twilio number, or open your Vercel address and press **Call me now**.
 
 ### Run it on your own computer
 
@@ -133,7 +144,8 @@ The tests use a fake AI and a fake Twilio, so they run offline for free.
 | `DEMO_PASSCODE` | Passcode for the "Call me" button and the practice page |
 | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` | Twilio credentials (the token also locks the line to Twilio requests) |
 | `TWILIO_PHONE_NUMBER` | Your Twilio number, like `+15551234567` |
-| `PUBLIC_URL` | The server's public address (filled in automatically on Render) |
+| `PUBLIC_URL` | The server's public address, like `https://lola-line.vercel.app` (filled in automatically on Render) |
+| `MAX_CALL_SECONDS` | Longest call in seconds; calls wrap up by themselves before it (default `300` on Vercel, no limit elsewhere) |
 | `AI_MODEL`, `AI_BASE_URL` | Default `openai/gpt-oss-120b` at `https://api.groq.com/openai/v1` |
 | `AI_REASONING_EFFORT` | How long a reasoning model thinks before answering (default `low` for gpt-oss models) |
 | `SEND_SMS` | `false` to turn off texts (practice PIN and report card) |

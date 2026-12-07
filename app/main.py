@@ -5,7 +5,6 @@ Run it with:  uvicorn app.main:app --port 8080
 
 from __future__ import annotations
 
-import asyncio
 import hmac
 import json
 import logging
@@ -94,13 +93,7 @@ def create_app(
     app = FastAPI(title="Lola Line", docs_url=None, redoc_url=None)
     app.state.settings, app.state.llm, app.state.twilio = settings, llm, twilio
     app.mount("/static", StaticFiles(directory=STATIC), name="static")
-    background: set[asyncio.Task] = set()
     last_call_at: dict[str, float] = {}
-
-    def spawn(coro) -> None:
-        task = asyncio.create_task(coro)
-        background.add(task)
-        task.add_done_callback(background.discard)
 
     async def send_report(summary: CallSummary) -> None:
         if not (settings.send_sms and summary.caller_number and summary.caller_spoke):
@@ -126,7 +119,12 @@ def create_app(
 
     @app.get("/health")
     async def health() -> dict:
-        return {"ok": True, "ai": llm is not None, "twilio": settings.twilio_ready}
+        return {
+            "ok": True,
+            "ai": llm is not None,
+            "twilio": settings.twilio_ready,
+            "max_call_seconds": settings.max_call_seconds,  # 0: no limit (300 on Vercel)
+        }
 
     @app.get("/")
     async def home() -> FileResponse:
@@ -202,7 +200,9 @@ def create_app(
             pass
         finally:
             summary = await session.close()
-            spawn(send_report(summary))
+            # Send the report card before this handler returns: hosts like Vercel may stop
+            # whatever is still running after that.
+            await send_report(summary)
 
     @app.websocket("/ws-practice")
     async def practice_socket(websocket: WebSocket) -> None:

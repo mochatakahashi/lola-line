@@ -4,93 +4,220 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Lola Line: practice saying no to phone scammers</title>
+  <meta name="description" content="Practice saying no to phone scammers: a pretend scam call, a friendly coach, and a report card by text.">
+  <meta name="theme-color" content="#b6deba">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-  <div class="wrap">
-    <header class="site">
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-phone" viewBox="0 0 24 24"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01" stroke-width="3"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5v-3a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c.8-3.9 3.8-6 7.5-6s6.7 2.1 7.5 6"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z"/><path d="M8.8 12.2l2.2 2.2 4.3-4.4"/></symbol>
+    <symbol id="i-message" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 5h15a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H10l-4.5 3.5V16h-1a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></symbol>
+  </svg>
+
+  <header class="mint">
+    <div class="topbar">
       <a class="logo" href="/">
-        <span class="logo-mark" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>
-        </span>
+        <span class="logo-mark"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg></span>
         Lola Line
       </a>
-      <a href="/practice" class="button secondary">Practice by typing</a>
-    </header>
+      <a class="btn btn-soft" href="/practice">Practice by typing</a>
+    </div>
 
-    <main>
-      <h1>Practice saying no to phone scammers.</h1>
-      <p class="lead">
-        Lola Line gives you a realistic, <em>pretend</em> scam call. When it's over, a friendly coach
-        explains the tricks, and a report card arrives by text.
-        <br><span class="note">("Lola" means grandma in Filipino.)</span>
-      </p>
+    <div class="hero">
+      <div>
+        <h1>Practice saying no to phone scammers.</h1>
+        <p class="lead">
+          Lola Line gives you a realistic, <strong>pretend</strong> scam call. When it's over, a friendly coach
+          explains the tricks, and a report card arrives by text.
+        </p>
+        <p class="aside">“Lola” means grandma in Filipino.</p>
+      </div>
 
-      <section class="card" id="call-card">
-        <h2>Get a practice call</h2>
-        <div id="call-off" class="note" hidden>Calling isn't switched on yet on this server.</div>
+      <section class="sheet" id="call-card" aria-labelledby="call-title">
+        <h2 id="call-title">Get a practice call</h2>
+
+        <div id="call-off" class="call-off" hidden>
+          <p>Phone calls aren't switched on yet. You can still practice in your browser.</p>
+          <a class="btn btn-block" href="/practice">Practice by typing</a>
+        </div>
+
         <form id="call-form" hidden>
-          <label for="phone">Your phone number, with country code</label>
-          <input id="phone" name="phone" type="tel" inputmode="tel" placeholder="+639171234567" autocomplete="tel" required>
+          <p class="sub">Lola Line calls your phone in a few seconds. It's all pretend.</p>
 
-          <label for="scenario">Which scam?</label>
-          <select id="scenario" name="scenario">
-            <option value="">Surprise me</option>
-          </select>
+          <div class="field">
+            <label for="phone">Your phone number, with country code</label>
+            <div class="control">
+              <svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>
+              <input id="phone" name="phone" type="tel" inputmode="tel" placeholder="+639171234567" autocomplete="tel" required>
+            </div>
+          </div>
 
-          <label for="passcode">Passcode</label>
-          <input id="passcode" name="passcode" type="password" autocomplete="off" required>
+          <div class="field">
+            <label for="scenario">Which scam?</label>
+            <div class="control">
+              <svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>
+              <select id="scenario" name="scenario">
+                <option value="">Surprise me</option>
+              </select>
+            </div>
+          </div>
 
-          <p><button type="submit" id="call-button">Call me now</button></p>
+          <div class="field">
+            <label for="passcode">Passcode</label>
+            <div class="control">
+              <svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>
+              <input id="passcode" class="passcode" name="passcode" type="password" autocomplete="off" required>
+              <button type="button" class="reveal" data-for="passcode" aria-label="Show passcode" aria-pressed="false">
+                <svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-block" id="call-button">
+            <svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>
+            Call me now
+          </button>
           <div id="call-status" class="status" role="status" aria-live="polite"></div>
         </form>
-        <div id="line-number" hidden>
-          <p class="note">Or call the practice line yourself:</p>
-          <p class="big-number" id="number"></p>
+
+        <div id="line-number" class="line-number" hidden>
+          <p>Or call the practice line yourself:</p>
+          <a class="big-number" id="number" href="#"></a>
         </div>
       </section>
+    </div>
 
-      <section class="card">
-        <h2>How it works</h2>
-        <div class="grid">
-          <div>
-            <span class="step-number">1</span>
+    <svg class="wave" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+      <path class="back" d="M0 52C200 100 420 108 640 72S1060 0 1260 14c80 6 140 20 180 34v72H0z"/>
+      <path class="front" d="M0 74C220 118 430 120 660 88S1080 26 1270 40c70 6 130 20 170 36v44H0z"/>
+    </svg>
+  </header>
+
+  <main>
+    <section class="how" aria-labelledby="how-title">
+      <div>
+        <h2 id="how-title">How a practice call goes</h2>
+        <ol class="steps">
+          <li>
             <h3>A pretend scammer calls</h3>
-            <p>A fake bank officer, a "police officer" about your grandchild, or a customs office holding a parcel.</p>
-          </div>
-          <div>
-            <span class="step-number">2</span>
+            <p>A fake bank officer, a "police officer" calling about your grandchild, or a customs office holding a parcel.</p>
+          </li>
+          <li>
             <h3>You practice</h3>
             <p>Say no, ask questions, or hang up, just like a real call. Say "coach" anytime to pause.</p>
-          </div>
-          <div>
-            <span class="step-number">3</span>
+          </li>
+          <li>
             <h3>Your coach explains</h3>
             <p>A friendly coach tells you which tricks were used and what to do next time. Then a report card arrives by text.</p>
+          </li>
+        </ol>
+      </div>
+
+      <figure class="demo chat-panel">
+        <div class="chat-head">
+          <span class="avatar coach"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span>
+          <div class="who">
+            <p class="who-name">Coach</p>
+            <p class="who-sub">
+              <span>2:14</span>
+              <span class="talk-state"><span class="voice still" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>talking</span>
+            </p>
           </div>
         </div>
-      </section>
-    </main>
 
-    <footer class="site">
+        <div class="log">
+          <p class="chip">Practice call started at 9:07 PM</p>
+
+          <div class="msg scammer">
+            <span class="avatar scammer"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg></span>
+            <div class="msg-body">
+              <span class="msg-name">Pretend scammer</span>
+              <p class="bubble">Good afternoon, this is the fraud department. We stopped a transfer of 48,000 pesos from your account.</p>
+              <span class="msg-time">9:07 PM</span>
+            </div>
+          </div>
+
+          <div class="sms">
+            <p class="sms-head">
+              <span class="sms-icon"><svg class="icon" aria-hidden="true"><use href="#i-message"/></svg></span>
+              <span>New text message</span>
+              <span class="msg-time">9:08 PM</span>
+            </p>
+            <p class="sms-body">Lola Line practice message: your one-time PIN is <strong>482913</strong>. Never share this code with anyone.</p>
+          </div>
+
+          <div class="msg scammer">
+            <span class="avatar scammer"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg></span>
+            <div class="msg-body">
+              <span class="msg-name">Pretend scammer</span>
+              <p class="bubble">To cancel the transfer, read me the PIN we just sent you. Quickly, please.</p>
+              <span class="msg-time">9:08 PM</span>
+            </div>
+          </div>
+
+          <div class="msg you">
+            <div class="msg-body">
+              <p class="bubble"><span class="visually-hidden">You: </span>No. I'll call my bank myself, using the number on my card.</p>
+              <span class="msg-time">9:08 PM</span>
+            </div>
+          </div>
+
+          <div class="msg coach">
+            <span class="avatar coach"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span>
+            <div class="msg-body">
+              <span class="msg-name">Coach</span>
+              <p class="bubble">Well done! A real bank never asks for your PIN. Calling the number on your card is exactly right.</p>
+              <span class="msg-time">9:09 PM</span>
+            </div>
+          </div>
+        </div>
+
+        <figcaption class="demo-foot">An example call. Every call goes differently. <a href="/practice">Try one by typing</a></figcaption>
+      </figure>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>
       It's all pretend: never share real personal details. Lola Line keeps no recordings or transcripts.
       Speech is processed live by Twilio and an AI service (Groq) to run the call.
-      <br>Built for the Twilio Voice AI Hackathon.
-      <a href="https://github.com/mochatakahashi/lola-line">Source code</a>
-    </footer>
-  </div>
+    </p>
+    <p>Built for the Twilio Voice AI Hackathon. <a href="https://github.com/mochatakahashi/lola-line">Source code</a></p>
+  </footer>
 
   <script>
-    const form = document.getElementById("call-form");
-    const statusBox = document.getElementById("call-status");
+    const $ = (id) => document.getElementById(id);
+    const form = $("call-form");
+    const statusBox = $("call-status");
 
     function setStatus(text, kind) {
       statusBox.textContent = text;
       statusBox.className = "status " + (kind || "");
     }
 
+    // The eye button shows or hides the passcode.
+    for (const button of document.querySelectorAll(".reveal")) {
+      button.addEventListener("click", () => {
+        const field = $(button.dataset.for);
+        const show = field.type === "password";
+        field.type = show ? "text" : "password";
+        button.setAttribute("aria-pressed", String(show));
+        button.setAttribute("aria-label", show ? "Hide passcode" : "Show passcode");
+        button.querySelector("use").setAttribute("href", show ? "#i-eye-off" : "#i-eye");
+      });
+    }
+
     fetch("/api/info").then(r => r.json()).then(info => {
-      const select = document.getElementById("scenario");
+      const select = $("scenario");
       for (const s of info.scenarios) {
         const option = document.createElement("option");
         option.value = s.id;
@@ -98,19 +225,22 @@
         select.appendChild(option);
       }
       form.hidden = !info.call_me;
-      document.getElementById("call-off").hidden = info.call_me;
+      $("call-off").hidden = info.call_me;
       if (info.phone_number) {
         const n = info.phone_number;
+        const link = $("number");
         // +15551234567 -> +1 (555) 123-4567; other countries are shown as they are.
-        document.getElementById("number").textContent =
-          /^\+1\d{10}$/.test(n) ? `+1 (${n.slice(2, 5)}) ${n.slice(5, 8)}-${n.slice(8)}` : n;
-        document.getElementById("line-number").hidden = false;
+        link.textContent = /^\+1\d{10}$/.test(n) ? `+1 (${n.slice(2, 5)}) ${n.slice(5, 8)}-${n.slice(8)}` : n;
+        link.href = "tel:" + n;
+        $("line-number").hidden = false;
       }
+    }).catch(() => {
+      $("call-off").hidden = false;
     });
 
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
-      const button = document.getElementById("call-button");
+      const button = $("call-button");
       button.disabled = true;
       setStatus("Calling you…");
       try {
@@ -118,9 +248,9 @@
           method: "POST",
           headers: {"Content-Type": "application/json"},
           body: JSON.stringify({
-            phone: document.getElementById("phone").value,
-            scenario: document.getElementById("scenario").value,
-            passcode: document.getElementById("passcode").value,
+            phone: $("phone").value,
+            scenario: $("scenario").value,
+            passcode: $("passcode").value,
           }),
         });
         const result = await response.json();

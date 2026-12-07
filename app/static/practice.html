@@ -4,62 +4,139 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Lola Line: practice by typing</title>
+  <meta name="theme-color" content="#b6deba">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-  <div class="wrap">
-    <header class="site">
-      <a class="logo" href="/">
-        <span class="logo-mark" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>
-        </span>
-        Lola Line
-      </a>
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-phone" viewBox="0 0 24 24"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></symbol>
+    <symbol id="i-hangup" viewBox="0 0 24 24"><path fill="currentColor" d="M12 9c-3.1 0-6.1.9-8.6 2.6a1.5 1.5 0 0 0-.4 2.1l1.4 2a1.5 1.5 0 0 0 1.9.5l2.3-1.1a1.5 1.5 0 0 0 .8-1.4v-1.6a12.5 12.5 0 0 1 5.2 0v1.6c0 .6.3 1.1.8 1.4l2.3 1.1a1.5 1.5 0 0 0 1.9-.5l1.4-2a1.5 1.5 0 0 0-.4-2.1A15.3 15.3 0 0 0 12 9z"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01" stroke-width="3"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5v-3a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c.8-3.9 3.8-6 7.5-6s6.7 2.1 7.5 6"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z"/><path d="M8.8 12.2l2.2 2.2 4.3-4.4"/></symbol>
+    <symbol id="i-message" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 5h15a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H10l-4.5 3.5V16h-1a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 3.5L3.5 10.5l7 2.5 2.5 7z"/><path d="M10.5 13l4.5-4.5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8 5.7-5.8"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 4.3L2.6 18a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0z"/><path d="M12 9.5V14M12 17.5h.01"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/></symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></symbol>
+  </svg>
+
+  <div id="start-screen">
+    <header class="mint mint-short">
+      <div class="topbar">
+        <a class="logo" href="/">
+          <span class="logo-mark"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg></span>
+          Lola Line
+        </a>
+      </div>
+      <svg class="wave" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+        <path class="back" d="M0 52C200 100 420 108 640 72S1060 0 1260 14c80 6 140 20 180 34v72H0z"/>
+        <path class="front" d="M0 74C220 118 430 120 660 88S1080 26 1270 40c70 6 130 20 170 36v44H0z"/>
+      </svg>
     </header>
 
-    <main>
+    <main class="start">
       <h1>Practice by typing</h1>
-      <p class="lead">The same practice call as on the phone, but in your browser. Type your answers, or press the microphone and talk.</p>
+      <p class="sub">The same practice call as on the phone, in your browser. Type your answers, or press the microphone and talk.</p>
 
-      <section class="card" id="start-card">
+      <div class="field">
         <label for="scenario">Which scam?</label>
-        <select id="scenario"><option value="">Surprise me</option></select>
+        <div class="control">
+          <svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>
+          <select id="scenario"><option value="">Surprise me</option></select>
+        </div>
+      </div>
+
+      <div class="field">
         <label for="passcode">Passcode</label>
-        <input id="passcode" type="password" autocomplete="off">
-        <label class="check">
-          <input id="speak" type="checkbox" checked> Read the replies out loud
-        </label>
-        <p><button id="start">Start practice call</button></p>
-        <div id="start-status" class="status error" role="status"></div>
-      </section>
+        <div class="control">
+          <svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>
+          <input id="passcode" class="passcode" type="password" autocomplete="off">
+          <button type="button" class="reveal" data-for="passcode" aria-label="Show passcode" aria-pressed="false">
+            <svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg>
+          </button>
+        </div>
+      </div>
 
-      <section class="card" id="call-card" hidden>
-        <div class="chat" id="chat" aria-live="polite"></div>
-        <form class="row" id="reply-form" style="margin-top: 16px;">
-          <input id="reply" autocomplete="off" placeholder="Type what you would say…">
-          <button type="submit">Send</button>
-          <button type="button" class="secondary" id="mic" hidden title="Talk instead of typing">🎤 Talk</button>
-          <button type="button" class="danger" id="hangup">Hang up</button>
-        </form>
-        <p class="note">Tip: type <strong>coach</strong> anytime to pause the practice.</p>
-      </section>
+      <label class="check">
+        <input id="speak" type="checkbox" checked>
+        Read the replies out loud
+      </label>
 
-      <section class="card report" id="report-card" hidden>
-        <h2>Your report card</h2>
-        <div id="report"></div>
-        <p><a class="button" href="/practice">Practice again</a></p>
-      </section>
+      <button type="button" class="btn btn-block" id="start">
+        <svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>
+        <span id="start-label">Start practice call</span>
+      </button>
+      <p id="start-status" class="status error" role="status"></p>
     </main>
   </div>
+
+  <main class="call chat-panel" id="call-card" hidden>
+    <header class="chat-head">
+      <span class="avatar coach" id="who-avatar"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span>
+      <div class="who">
+        <p class="who-name" id="who-name">Coach</p>
+        <p class="who-sub">
+          <span id="call-time">0:00</span>
+          <span class="talk-state"><span class="voice" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>talking</span>
+        </p>
+      </div>
+      <button type="button" class="btn btn-danger btn-small" id="hangup">
+        <svg class="icon" aria-hidden="true"><use href="#i-hangup"/></svg>
+        Hang up
+      </button>
+    </header>
+
+    <div class="log" id="chat" role="log" aria-live="polite"></div>
+
+    <div class="call-foot">
+      <form class="composer" id="reply-form">
+        <button type="button" class="round mic" id="mic" hidden aria-label="Talk instead of typing" title="Talk instead of typing">
+          <svg class="icon" aria-hidden="true"><use href="#i-mic"/></svg>
+        </button>
+        <label class="visually-hidden" for="reply">Your answer</label>
+        <input id="reply" autocomplete="off" placeholder="Type your answer…">
+        <button type="submit" class="round send" aria-label="Send" title="Send">
+          <svg class="icon" aria-hidden="true"><use href="#i-send"/></svg>
+        </button>
+      </form>
+      <p class="tip-line" id="tip-line">Type <strong>coach</strong> anytime to pause the practice.</p>
+      <div class="again" id="again" hidden><a class="btn" href="/practice">Practice again</a></div>
+    </div>
+  </main>
 
   <script>
     const $ = (id) => document.getElementById(id);
     const chat = $("chat");
-    const names = {scammer: "Scammer", coach: "Coach", you: "You", sms: "New text message", note: ""};
+    const SVG = "http://www.w3.org/2000/svg";
+    const PEOPLE = {
+      scammer: {name: "Pretend scammer", icon: "i-user"},
+      coach: {name: "Coach", icon: "i-shield"},
+    };
+    // Outcome -> badge style, label and icon on the report card.
+    const RESULTS = {
+      resisted: ["pass", "Passed", "i-check"],
+      hung_up: ["pass", "Passed", "i-check"],
+      time_up: ["pass", "Passed", "i-check"],
+      fell: ["notyet", "Not yet", "i-alert"],
+      stopped: ["paused", "Paused", "i-pause"],
+    };
     let socket = null;
     let speaker = "coach";
-    let current = null;
+    let current = null;  // the reply being written right now
+    let started = false;
     let ended = false;
+    let streaming = false;
+    let typing = null;    // the "talking" dots
+    let timer = null;
 
     $("passcode").value = localStorage.getItem("lola-passcode") || "";
 
@@ -75,21 +152,123 @@
       }
     });
 
-    function addBubble(kind, text) {
-      const bubble = document.createElement("div");
-      bubble.className = "bubble " + kind;
-      if (names[kind]) {
-        const who = document.createElement("span");
-        who.className = "who";
-        who.textContent = names[kind];
-        bubble.appendChild(who);
-      }
-      const body = document.createElement("span");
-      body.textContent = text || "";
-      bubble.appendChild(body);
-      chat.appendChild(bubble);
+    // The eye button shows or hides the passcode.
+    for (const button of document.querySelectorAll(".reveal")) {
+      button.addEventListener("click", () => {
+        const field = $(button.dataset.for);
+        const show = field.type === "password";
+        field.type = show ? "text" : "password";
+        button.setAttribute("aria-pressed", String(show));
+        button.setAttribute("aria-label", show ? "Hide passcode" : "Show passcode");
+        button.querySelector("use").setAttribute("href", show ? "#i-eye-off" : "#i-eye");
+      });
+    }
+
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text) node.textContent = text;
+      return node;
+    }
+
+    function icon(name) {
+      const svg = document.createElementNS(SVG, "svg");
+      svg.setAttribute("class", "icon");
+      svg.setAttribute("aria-hidden", "true");
+      const use = document.createElementNS(SVG, "use");
+      use.setAttribute("href", "#" + name);
+      svg.appendChild(use);
+      return svg;
+    }
+
+    function avatar(kind) {
+      const circle = el("span", "avatar " + kind);
+      circle.appendChild(icon(PEOPLE[kind].icon));
+      return circle;
+    }
+
+    function clock() {
+      return new Date().toLocaleTimeString([], {hour: "numeric", minute: "2-digit"});
+    }
+
+    function scrollDown() {
       chat.scrollTop = chat.scrollHeight;
-      return body;
+    }
+
+    // New items go above the "talking" dots, which always stay last.
+    function insert(node) {
+      chat.insertBefore(node, typing);
+      scrollDown();
+    }
+
+    function addMessage(kind, text) {
+      const row = el("div", "msg " + kind);
+      const body = el("div", "msg-body");
+      if (kind !== "you") {
+        row.appendChild(avatar(kind));
+        body.appendChild(el("span", "msg-name", PEOPLE[kind].name));
+      }
+      const bubble = el("p", "bubble");
+      if (kind === "you") bubble.appendChild(el("span", "visually-hidden", "You: "));
+      const words = document.createTextNode(text || "");
+      bubble.appendChild(words);
+      body.append(bubble, el("span", "msg-time", clock()));
+      row.appendChild(body);
+      insert(row);
+      return {bubble, words};
+    }
+
+    function addNote(text) {
+      insert(el("p", "chip", text));
+    }
+
+    function addSms(text) {
+      const card = el("div", "sms");
+      const head = el("p", "sms-head");
+      const badge = el("span", "sms-icon");
+      badge.appendChild(icon("i-message"));
+      head.append(badge, el("span", "", "New text message"), el("span", "msg-time", clock()));
+      // The practice PIN stands out, because it's what must never be shared.
+      const body = el("p", "sms-body");
+      for (const part of text.split(/(\d{4,8})/)) {
+        body.appendChild(/^\d{4,8}$/.test(part) ? el("strong", "", part) : document.createTextNode(part));
+      }
+      card.append(head, body);
+      insert(card);
+    }
+
+    function showTyping() {
+      if (!typing) {
+        typing = el("div");
+        typing.setAttribute("aria-hidden", "true");
+        chat.appendChild(typing);
+      }
+      typing.className = "msg typing " + speaker;
+      const dots = el("p", "bubble");
+      for (let i = 0; i < 3; i++) dots.appendChild(el("span", "dot"));
+      typing.replaceChildren(avatar(speaker), dots);
+      scrollDown();
+    }
+
+    function hideTyping() {
+      if (typing) typing.remove();
+      typing = null;
+    }
+
+    // The header shows who is on the line now: the pretend scammer or the coach.
+    function setSpeaker(kind) {
+      if (!PEOPLE[kind]) return;
+      speaker = kind;
+      const circle = $("who-avatar");
+      circle.className = "avatar " + kind;
+      circle.replaceChildren(icon(PEOPLE[kind].icon));
+      $("who-name").textContent = PEOPLE[kind].name;
+      if (typing) showTyping();
+    }
+
+    function refreshTalking() {
+      const speaking = "speechSynthesis" in window && speechSynthesis.speaking;
+      $("call-card").classList.toggle("talking", streaming || speaking);
     }
 
     // Read replies out loud with two different browser voices.
@@ -99,47 +278,104 @@
       const utterance = new SpeechSynthesisUtterance(text);
       if (voices.length) utterance.voice = voices[who === "scammer" ? 0 : Math.min(1, voices.length - 1)];
       utterance.rate = who === "scammer" ? 1.08 : 0.98;
+      utterance.onstart = refreshTalking;
+      utterance.onend = utterance.onerror = () => setTimeout(refreshTalking, 50);
       speechSynthesis.speak(utterance);
     }
 
-    function sendPrompt(text) {
-      if (!socket || socket.readyState !== WebSocket.OPEN || !text.trim()) return;
+    function startClock() {
+      const began = Date.now();
+      timer = setInterval(() => {
+        const seconds = Math.floor((Date.now() - began) / 1000);
+        $("call-time").textContent = Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+      }, 1000);
+    }
+
+    function beginCall() {
+      started = true;
+      document.body.classList.add("in-call");
+      $("start-screen").hidden = true;
+      $("call-card").hidden = false;
+      addNote("Practice call started at " + clock());
+      startClock();
+      if (matchMedia("(pointer: fine)").matches) $("reply").focus();
+    }
+
+    // The call is over: stop the clock and the voices, and put away the reply box.
+    function finish(note) {
+      clearInterval(timer);
+      hideTyping();
+      streaming = false;
       if ("speechSynthesis" in window) speechSynthesis.cancel();
-      addBubble("you", text);
-      socket.send(JSON.stringify({type: "prompt", voicePrompt: text, lang: "en-US", last: true}));
+      refreshTalking();
+      $("hangup").disabled = true;
+      $("reply-form").hidden = true;
+      $("tip-line").hidden = true;
+      if (note) addNote(note);
+    }
+
+    function showAgain() {
+      $("again").hidden = false;
     }
 
     function hangUp() {
       if (ended) return;
       ended = true;
-      if ("speechSynthesis" in window) speechSynthesis.cancel();
-      $("reply-form").querySelectorAll("input, button").forEach(el => el.disabled = true);
-      addBubble("note", "Call ended. Preparing your report card…");
+      finish("Call ended. Preparing your report card…");
       if (socket && socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify({type: "hangup"}));
+      else showAgain();
+    }
+
+    function sendPrompt(text) {
+      if (!socket || socket.readyState !== WebSocket.OPEN || ended || !text.trim()) return;
+      if ("speechSynthesis" in window) speechSynthesis.cancel();
+      addMessage("you", text.trim());
+      socket.send(JSON.stringify({type: "prompt", voicePrompt: text, lang: "en-US", last: true}));
+      showTyping();
+    }
+
+    function addList(card, title, items, iconName, kind) {
+      if (!items || !items.length) return;
+      card.appendChild(el("h3", "", title));
+      const list = el("ul", "checks " + kind);
+      for (const item of items) {
+        const li = el("li");
+        li.append(icon(iconName), el("span", "", item));
+        list.appendChild(li);
+      }
+      card.appendChild(list);
     }
 
     function showReport(report) {
-      $("report-card").hidden = false;
-      const box = $("report");
-      box.innerHTML = "";
+      const card = el("section", "report");
+      card.setAttribute("aria-label", "Your report card");
+      card.appendChild(el("h2", "", "Your report card"));
       if (!report) {
-        box.textContent = "No practice to report on yet. Try again!";
-        return;
+        card.appendChild(el("p", "headline", "No practice to report on yet. Start a new practice call to try."));
+      } else {
+        const [kind, label, iconName] = RESULTS[report.outcome] || RESULTS.stopped;
+        const badge = el("span", "badge " + kind);
+        badge.append(icon(iconName), document.createTextNode(label));
+        // "PASSED. You hung up." becomes a badge and the sentence after it.
+        const result = el("div", "result");
+        result.append(badge, el("p", "headline", report.headline.replace(/^[A-Z ]+\.\s*/, "")));
+        card.append(result, el("p", "scenario", report.scenario));
+        addList(card, "You spotted", report.spotted, "i-check", "good");
+        addList(card, "Watch out for", report.missed, "i-alert", "warn");
+        const tip = el("div", "tip");
+        const tipText = el("p");
+        tipText.append(el("strong", "", "Tip: "), document.createTextNode(report.tip));
+        tip.append(icon("i-bulb"), tipText);
+        card.appendChild(tip);
+        if (report.rounds_played > 1) {
+          card.appendChild(el("p", "scenario", `Today: ${report.rounds_passed} of ${report.rounds_played} practice calls passed.`));
+        }
       }
-      const add = (tag, text) => { const el = document.createElement(tag); el.textContent = text; box.appendChild(el); return el; };
-      add("p", report.scenario).className = "note";
-      add("p", report.headline).className = "headline";
-      const list = (title, items) => {
-        if (!items || !items.length) return;
-        add("h3", title);
-        const ul = add("ul", "");
-        for (const item of items) { const li = document.createElement("li"); li.textContent = item; ul.appendChild(li); }
-      };
-      list("You spotted", report.spotted);
-      list("Watch out for", report.missed);
-      add("h3", "Tip");
-      add("p", report.tip);
-      $("report-card").scrollIntoView({behavior: "smooth"});
+      insert(card);
+      // Scroll only the chat (not the page), so the top of the report card shows.
+      const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+      chat.scrollTo({top: card.offsetTop - 12, behavior: smooth ? "smooth" : "auto"});
+      showAgain();
     }
 
     $("start").addEventListener("click", () => {
@@ -148,6 +384,7 @@
       const scheme = location.protocol === "https:" ? "wss://" : "ws://";
       socket = new WebSocket(scheme + location.host + "/ws-practice?passcode=" + encodeURIComponent(passcode));
       $("start").disabled = true;
+      $("start-label").textContent = "Connecting…";
       $("start-status").textContent = "";
 
       socket.onopen = () => {
@@ -164,24 +401,33 @@
       socket.onmessage = (event) => {
         const message = JSON.parse(event.data);
         if (message.type === "error") {
-          $("start-status").textContent = message.description;
-          $("start").disabled = false;
+          if (started) addNote(message.description);
+          else $("start-status").textContent = message.description;
           return;
         }
-        $("start-card").hidden = true;
-        $("call-card").hidden = false;
+        if (!started) beginCall();
         if (message.type === "speaker") {
-          speaker = message.speaker;
+          setSpeaker(message.speaker);
         } else if (message.type === "text") {
-          if (!current) current = addBubble(speaker, "");
-          current.textContent += message.token;
-          chat.scrollTop = chat.scrollHeight;
+          if (!current) {
+            if (!message.token) return;
+            hideTyping();
+            current = addMessage(speaker, "");
+            current.bubble.setAttribute("aria-busy", "true");
+            streaming = true;
+            refreshTalking();
+          }
+          current.words.textContent += message.token;
+          scrollDown();
           if (message.last) {
-            speak(current.textContent, speaker);
+            current.bubble.removeAttribute("aria-busy");
+            streaming = false;
+            speak(current.words.textContent, speaker);
+            refreshTalking();
             current = null;
           }
         } else if (message.type === "sms") {
-          addBubble("sms", message.body);
+          addSms(message.body);
         } else if (message.type === "end") {
           setTimeout(hangUp, 1500);
         } else if (message.type === "report") {
@@ -189,7 +435,18 @@
         }
       };
 
-      socket.onclose = () => { $("start").disabled = false; };
+      socket.onclose = () => {
+        if (!started) {
+          $("start").disabled = false;
+          $("start-label").textContent = "Start practice call";
+          return;
+        }
+        if (!ended) {
+          ended = true;
+          finish("The call dropped. Start a new practice call to try again.");
+        }
+        showAgain();
+      };
     });
 
     $("reply-form").addEventListener("submit", (event) => {
@@ -203,14 +460,19 @@
     // Talk instead of typing (Chrome and Edge).
     const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (Recognition) {
-      $("mic").hidden = false;
-      $("mic").addEventListener("click", () => {
+      const mic = $("mic");
+      mic.hidden = false;
+      mic.addEventListener("click", () => {
         const recognition = new Recognition();
         recognition.lang = "en-US";
         recognition.interimResults = false;
-        $("mic").textContent = "🎤 Listening…";
+        mic.classList.add("listening");
+        mic.setAttribute("aria-label", "Listening…");
         recognition.onresult = (event) => sendPrompt(event.results[0][0].transcript);
-        recognition.onend = () => { $("mic").textContent = "🎤 Talk"; };
+        recognition.onend = () => {
+          mic.classList.remove("listening");
+          mic.setAttribute("aria-label", "Talk instead of typing");
+        };
         recognition.start();
       });
     }

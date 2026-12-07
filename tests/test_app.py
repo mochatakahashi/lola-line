@@ -10,7 +10,7 @@ from app.main import create_app
 from app.prompts import DISCLOSURE
 from app.twilio_service import TwilioService
 
-from .fakes import FakeLLM, FakeTwilio
+from .fakes import FakeLLM, FakeSocket, FakeTwilio
 
 
 def ready_settings(**overrides):
@@ -84,13 +84,29 @@ def test_a_full_phone_call_over_the_websocket_ends_with_a_text_report():
                 seen.append(ws.receive_json())
             assert any(m["type"] == "config" for m in seen)  # switched to the coach's voice
 
-        for _ in range(100):
-            if twilio.sms:
-                break
-            time.sleep(0.02)
+            # Hang up, and wait for the text in here: leaving this block also stops the server's
+            # handler, which real servers don't do.
+            ws.close()
+            for _ in range(100):
+                if twilio.sms:
+                    break
+                time.sleep(0.02)
     assert twilio.sms and twilio.sms[-1][0] == "+639171234567"
     assert "Lola Line report card" in twilio.sms[-1][1]
     assert "PASSED" in twilio.sms[-1][1]
+
+
+async def test_the_report_card_is_sent_before_the_call_handler_returns():
+    # Hosts like Vercel may stop whatever is still running once the handler returns.
+    twilio = FakeTwilio(sms_delay=0.05)
+    app = create_app(ready_settings(), FakeLLM(), twilio)
+    call_socket = next(route.endpoint for route in app.routes if getattr(route, "path", "") == "/ws")
+    setup = {"type": "setup", "callSid": "CA1", "from": "+639171234567", "customParameters": {"scenario": "grandchild"}}
+    said = {"type": "prompt", "voicePrompt": "Who is this?", "last": True}
+
+    await call_socket(FakeSocket([setup, said]))  # the person hangs up after saying one thing
+
+    assert twilio.sms and "Lola Line report card" in twilio.sms[-1][1]
 
 
 def test_practice_page_needs_the_passcode():
@@ -153,7 +169,17 @@ def test_pages_load():
     assert "Lola Line" in client.get("/").text
     assert "Practice by typing" in client.get("/practice").text
     assert client.get("/static/style.css").status_code == 200
-    assert client.get("/health").json() == {"ok": True, "ai": True, "twilio": True}
+    assert client.get("/health").json() == {"ok": True, "ai": True, "twilio": True, "max_call_seconds": 0}
+
+
+def test_calls_on_vercel_get_a_five_minute_limit(monkeypatch):
+    monkeypatch.delenv("VERCEL", raising=False)
+    monkeypatch.delenv("MAX_CALL_SECONDS", raising=False)
+    assert Settings.from_env().max_call_seconds == 0  # no limit elsewhere
+    monkeypatch.setenv("VERCEL", "1")  # Vercel sets this on its servers
+    assert Settings.from_env().max_call_seconds == 300
+    monkeypatch.setenv("MAX_CALL_SECONDS", "240")
+    assert Settings.from_env().max_call_seconds == 240
 
 
 def test_call_websocket_needs_twilios_signature():

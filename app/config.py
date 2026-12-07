@@ -14,6 +14,9 @@ DEFAULT_REGION_HINT = (
     "Common ways to send money there are e-wallets and bank transfers."
 )
 
+# Vercel's free plan ends every connection, and so every call, after 300 seconds.
+VERCEL_CALL_LIMIT = 300.0
+
 
 def _bool(name: str, default: bool) -> bool:
     value = os.getenv(name)
@@ -45,7 +48,7 @@ class Settings:
     ai_model: str = "openai/gpt-oss-120b"
     ai_reasoning_effort: str = "low"  # for reasoning models like gpt-oss: think briefly, answer fast
 
-    # Public address of this server, e.g. https://lola-line.onrender.com
+    # Public address of this server, e.g. https://lola-line.vercel.app
     public_url: str = ""
 
     twilio_account_sid: str = ""
@@ -63,6 +66,9 @@ class Settings:
 
     region_hint: str = DEFAULT_REGION_HINT
     max_caller_turns: int = 10
+    # Longest call in seconds (0: no limit). Where the host cuts connections off, as Vercel does after
+    # 5 minutes, calls wrap up by themselves before that.
+    max_call_seconds: float = 0.0
     nudge_after_seconds: float = 8.0
     log_transcripts: bool = False
     # How long to wait for spoken words to finish before hanging up (1.0 = real time; tests use 0).
@@ -101,6 +107,8 @@ class Settings:
             language=os.getenv("LANGUAGE", "").strip() or "en-US",
             region_hint=os.getenv("REGION_HINT", "").strip() or DEFAULT_REGION_HINT,
             max_caller_turns=int(_float("MAX_CALLER_TURNS", 10)),
+            # Vercel sets VERCEL=1 on its servers.
+            max_call_seconds=_float("MAX_CALL_SECONDS", VERCEL_CALL_LIMIT if os.getenv("VERCEL") else 0.0),
             nudge_after_seconds=_float("NUDGE_AFTER_SECONDS", 8.0),
             log_transcripts=_bool("LOG_TRANSCRIPTS", False),
         )
