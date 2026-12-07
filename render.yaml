@@ -1,0 +1,14 @@
+# Render Blueprint: lets Render set up the server from this repository in a few clicks.
+services:
+  - type: web
+    name: lola-line
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips "*"
+    healthCheckPath: /health
+    envVars:
+      - key: AI_API_KEY
+        sync: false
+      - key: DEMO_PASSCODE
+        sync: false

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lola Line: practice saying no to phone scammers</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="site">
+      <a class="logo" href="/">
+        <span class="logo-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>
+        </span>
+        Lola Line
+      </a>
+      <a href="/practice" class="button secondary">Practice by typing</a>
+    </header>
+
+    <main>
+      <h1>Practice saying no to phone scammers.</h1>
+      <p class="lead">
+        Lola Line gives you a realistic, <em>pretend</em> scam call. When it's over, a friendly coach
+        explains the tricks, and a report card arrives by text.
+        <br><span class="note">("Lola" means grandma in Filipino.)</span>
+      </p>
+
+      <section class="card" id="call-card">
+        <h2>Get a practice call</h2>
+        <div id="call-off" class="note" hidden>Calling isn't switched on yet on this server.</div>
+        <form id="call-form" hidden>
+          <label for="phone">Your phone number, with country code</label>
+          <input id="phone" name="phone" type="tel" inputmode="tel" placeholder="+639171234567" autocomplete="tel" required>
+
+          <label for="scenario">Which scam?</label>
+          <select id="scenario" name="scenario">
+            <option value="">Surprise me</option>
+          </select>
+
+          <label for="passcode">Passcode</label>
+          <input id="passcode" name="passcode" type="password" autocomplete="off" required>
+
+          <p><button type="submit" id="call-button">Call me now</button></p>
+          <div id="call-status" class="status" role="status" aria-live="polite"></div>
+        </form>
+        <div id="line-number" hidden>
+          <p class="note">Or call the practice line yourself:</p>
+          <p class="big-number" id="number"></p>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>How it works</h2>
+        <div class="grid">
+          <div>
+            <span class="step-number">1</span>
+            <h3>A pretend scammer calls</h3>
+            <p>A fake bank officer, a "police officer" about your grandchild, or a customs office holding a parcel.</p>
+          </div>
+          <div>
+            <span class="step-number">2</span>
+            <h3>You practice</h3>
+            <p>Say no, ask questions, or hang up, just like a real call. Say "coach" anytime to pause.</p>
+          </div>
+          <div>
+            <span class="step-number">3</span>
+            <h3>Your coach explains</h3>
+            <p>A friendly coach tells you which tricks were used and what to do next time. Then a report card arrives by text.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site">
+      It's all pretend: never share real personal details. Lola Line keeps no recordings or transcripts.
+      Speech is processed live by Twilio and an AI service (Groq) to run the call.
+      <br>Built for the Twilio Voice AI Hackathon.
+      <a href="https://github.com/mochatakahashi/lola-line">Source code</a>
+    </footer>
+  </div>
+
+  <script>
+    const form = document.getElementById("call-form");
+    const statusBox = document.getElementById("call-status");
+
+    function setStatus(text, kind) {
+      statusBox.textContent = text;
+      statusBox.className = "status " + (kind || "");
+    }
+
+    fetch("/api/info").then(r => r.json()).then(info => {
+      const select = document.getElementById("scenario");
+      for (const s of info.scenarios) {
+        const option = document.createElement("option");
+        option.value = s.id;
+        option.textContent = s.title;
+        select.appendChild(option);
+      }
+      form.hidden = !info.call_me;
+      document.getElementById("call-off").hidden = info.call_me;
+      if (info.phone_number) {
+        const n = info.phone_number;
+        // +15551234567 -> +1 (555) 123-4567; other countries are shown as they are.
+        document.getElementById("number").textContent =
+          /^\+1\d{10}$/.test(n) ? `+1 (${n.slice(2, 5)}) ${n.slice(5, 8)}-${n.slice(8)}` : n;
+        document.getElementById("line-number").hidden = false;
+      }
+    });
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const button = document.getElementById("call-button");
+      button.disabled = true;
+      setStatus("Calling you…");
+      try {
+        const response = await fetch("/api/call-me", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({
+            phone: document.getElementById("phone").value,
+            scenario: document.getElementById("scenario").value,
+            passcode: document.getElementById("passcode").value,
+          }),
+        });
+        const result = await response.json();
+        if (result.ok) {
+          setStatus("Your phone will ring in a few seconds. Answer it, and good luck!", "ok");
+        } else {
+          setStatus(result.error || "Something went wrong.", "error");
+        }
+      } catch (error) {
+        setStatus("Couldn't reach the server. Please try again.", "error");
+      } finally {
+        setTimeout(() => { button.disabled = false; }, 3000);
+      }
+    });
+  </script>
+</body>
+</html>
