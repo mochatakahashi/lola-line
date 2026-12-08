@@ -13,6 +13,13 @@ DISCLOSURE = (
     "Say coach anytime to pause. Here it comes."
 )
 
+# Said instead on recorded calls: RECORD_CALLS is on, and the line called the person ("Call me").
+DISCLOSURE_RECORDED = (
+    "Hi, this is Lola Line. You're about to get a practice scam call, and this call is recorded. "
+    "It's all pretend, so please don't share any real personal details. "
+    "Say coach anytime to pause. Here it comes."
+)
+
 NOT_CONFIGURED = (
     "Hi, this is Lola Line. The line isn't set up yet, because the AI key is missing on the server. "
     "Please try again later. Goodbye."

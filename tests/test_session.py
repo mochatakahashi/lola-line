@@ -3,7 +3,7 @@ import random
 import time
 
 from app.config import Settings
-from app.prompts import COACH_INTRO, DISCLOSURE, NOT_CONFIGURED, TIME_UP_GOODBYE
+from app.prompts import COACH_INTRO, DISCLOSURE, DISCLOSURE_RECORDED, NOT_CONFIGURED, TIME_UP_GOODBYE
 from app.report import build_report, format_sms
 from app.scenarios import SCENARIOS
 from app.session import CallSession, Phase
@@ -70,6 +70,19 @@ async def test_call_starts_with_disclosure_then_scammer_voice():
     code = session.round.practice_code
     assert texts and texts[0][0] == CALLER and code in texts[0][1]
     assert session.phase is Phase.SCAM
+
+
+async def test_a_recorded_call_says_so_at_the_start():
+    for record_calls, direction, disclosure in (
+        (True, "outbound-api", DISCLOSURE_RECORDED),
+        (True, "inbound", DISCLOSURE),  # only calls the line makes ("Call me") are recorded
+        (False, "outbound-api", DISCLOSURE),
+    ):
+        session, sent, _ = make_session(FakeLLM(), record_calls=record_calls)
+        await session.handle({**setup_message(), "direction": direction})
+        await settle(session)
+        assert sent[0] == {"type": "text", "token": disclosure, "last": True}
+        await session.close()
 
 
 async def test_resisting_hands_over_to_the_coach_and_goodbye_ends_the_call():

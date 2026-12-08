@@ -19,7 +19,15 @@ from typing import Awaitable, Callable, Coroutine
 from .config import Settings
 from .detect import SentenceSpacer, TagFilter, clean_for_speech, leaked_info, wants_coach
 from .llm import LLM, Message
-from .prompts import COACH_INTRO, DISCLOSURE, NOT_CONFIGURED, TIME_UP_GOODBYE, coach_system, scammer_system
+from .prompts import (
+    COACH_INTRO,
+    DISCLOSURE,
+    DISCLOSURE_RECORDED,
+    NOT_CONFIGURED,
+    TIME_UP_GOODBYE,
+    coach_system,
+    scammer_system,
+)
 from .scenarios import SCENARIOS, Scenario, pick_scenario
 
 log = logging.getLogger("lola_line")
@@ -179,7 +187,9 @@ class CallSession:
         scenario = SCENARIOS.get(wanted) or pick_scenario(self.rng)
         if self.settings.max_call_seconds > 0:
             self._clock_task = self._task(self._watch_the_clock())
-        await self._send_text(DISCLOSURE)
+        # Twilio records only the calls the line makes ("Call me"), and only when RECORD_CALLS is on.
+        recorded = self.settings.record_calls and direction.startswith("outbound")
+        await self._send_text(DISCLOSURE_RECORDED if recorded else DISCLOSURE)
         await self._start_round(scenario)
 
     async def on_prompt(self, message: dict) -> None:

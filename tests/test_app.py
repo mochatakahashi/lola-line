@@ -1,4 +1,5 @@
 import time
+from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
@@ -155,6 +156,23 @@ def test_call_me_button():
 
     again = client.post("/api/call-me", json={"phone": "+639171234567", "passcode": "lola123"})
     assert again.status_code == 429
+
+
+async def test_call_me_calls_are_recorded_only_when_switched_on(monkeypatch):
+    monkeypatch.delenv("RECORD_CALLS", raising=False)
+    assert Settings.from_env().record_calls is False
+    monkeypatch.setenv("RECORD_CALLS", "true")
+    assert Settings.from_env().record_calls is True
+
+    for record_calls in (False, True):
+        service = TwilioService(ready_settings(record_calls=record_calls))
+        made = []
+        service.client = SimpleNamespace(
+            calls=SimpleNamespace(create=lambda **options: made.append(options) or SimpleNamespace(sid="CA1"))
+        )
+        assert await service.place_call("+639171234567", "https://example.com/twiml") == "CA1"
+        assert made[0]["record"] is record_calls
+        assert made[0]["trim"] == "do-not-trim"
 
 
 def test_call_me_is_off_until_twilio_is_set_up():

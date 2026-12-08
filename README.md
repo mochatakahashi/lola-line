@@ -149,6 +149,7 @@ The tests use a fake AI and a fake Twilio, so they run offline for free.
 | `AI_MODEL`, `AI_BASE_URL` | Default `openai/gpt-oss-120b` at `https://api.groq.com/openai/v1` |
 | `AI_REASONING_EFFORT` | How long a reasoning model thinks before answering (default `low` for gpt-oss models) |
 | `SEND_SMS` | `false` to turn off texts (practice PIN and report card) |
+| `RECORD_CALLS` | `true` records the calls made with the Call me button (off by default). Those calls say they're recorded, and the recordings stay in your Twilio Console until you delete them |
 | `SCAMMER_VOICE`, `COACH_VOICE` | ElevenLabs voice IDs (`SCAMMER_TTS_PROVIDER` and `COACH_TTS_PROVIDER` to use Google or Amazon voices) |
 | `REGION_HINT` | Local details for the characters (default: the Philippines, pesos, e-wallets) |
 | `LOG_TRANSCRIPTS` | `true` to print conversations in the server log while testing (off by default) |
@@ -160,6 +161,8 @@ The tests use a fake AI and a fake Twilio, so they run offline for free.
   needs the passcode. Every call starts by saying it's practice.
 - **Nothing is stored.** No recordings and no saved transcripts: the conversation lives in memory only during
   the call. Speech is processed live by Twilio and the AI service (Groq by default) to run the call.
+- **Recording only when you switch it on.** `RECORD_CALLS=true` (off by default) records the calls made with the
+  Call me button. Those calls say they're recorded before the practice starts.
 - **No real brands.** The scammer never names real banks, companies or agencies.
 - **It stops when it should.** The scammer is told to break off if the person sounds upset or confused about
   whether the call is real, and the coach takes over.

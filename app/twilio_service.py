@@ -64,6 +64,12 @@ class TwilioService:
         if self.client is None or not self.settings.twilio_phone_number:
             raise RuntimeError("Twilio is not set up")
         call = await asyncio.to_thread(
-            self.client.calls.create, to=to, from_=self.settings.twilio_phone_number, url=twiml_url, method="POST"
+            self.client.calls.create,
+            to=to,
+            from_=self.settings.twilio_phone_number,
+            url=twiml_url,
+            method="POST",
+            record=self.settings.record_calls,  # only when RECORD_CALLS is on
+            trim="do-not-trim",  # keeps the silence at the start, so the recording's timing matches the call's
         )
         return call.sid

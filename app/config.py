@@ -59,6 +59,9 @@ class Settings:
     # Passcode for the "call me" button and the browser practice page.
     demo_passcode: str = ""
     send_sms: bool = True  # practice PIN texts and report cards
+    # Record the calls the line makes with the "Call me" button. Off by default. Those
+    # calls say at the start that they're recorded, and Twilio keeps the recordings until you delete them.
+    record_calls: bool = False
 
     coach_voice: Voice = field(default_factory=lambda: Voice("ElevenLabs", "21m00Tcm4TlvDq8ikWAM"))
     scammer_voice: Voice = field(default_factory=lambda: Voice("ElevenLabs", "UgBBYS2sOqTuMpoF3BR0"))
@@ -96,6 +99,7 @@ class Settings:
             validate_twilio_signature=_bool("VALIDATE_TWILIO_SIGNATURE", True),
             demo_passcode=os.getenv("DEMO_PASSCODE", "").strip(),
             send_sms=_bool("SEND_SMS", True),
+            record_calls=_bool("RECORD_CALLS", False),
             coach_voice=Voice(
                 os.getenv("COACH_TTS_PROVIDER", "").strip() or "ElevenLabs",
                 os.getenv("COACH_VOICE", "").strip() or "21m00Tcm4TlvDq8ikWAM",
